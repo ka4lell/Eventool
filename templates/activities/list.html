@@ -1,0 +1,119 @@
+{% extends 'base.html' %} {% block content %}
+<div class="flex items-center justify-between page-header mb-4">
+  <h2 class="text-2xl font-semibold">Actividades</h2>
+  {% if can_manage %}
+  <a
+    href="{{ url_for('activities.create_activity') }}"
+    class="btn btn-secondary"
+    >Nueva actividad</a
+  >
+  {% endif %}
+</div>
+<div class="overflow-x-auto">
+  <table class="table">
+    <thead>
+      <tr class="bg-gray-100">
+        <th class="p-2">Descripción</th>
+        <th class="p-2">Inicio</th>
+        <th class="p-2">Fin</th>
+        <th class="p-2">Evento</th>
+        <th class="p-2 text-right">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in actividades %}
+      <tr>
+        <td class="p-2 font-semibold">{{ a.descripcion or 'Actividad' }}</td>
+        <td class="p-2">{{ a.hora_inicio or '' }}</td>
+        <td class="p-2">
+          {{ a.hora_fin or '' }} {% if a.hora_fin and a.hora_fin < now %}<span
+            class="badge badge-expired"
+            >Expirada</span
+          >{% endif %}
+        </td>
+        <td class="p-2">
+          {{ event_names.get(a.id_evento, 'Evento #' ~ a.id_evento) }}
+        </td>
+        <td class="p-2 text-right whitespace-nowrap">
+          {% if current_user.is_authenticated and current_user.rol ==
+          'voluntario' %} {% if a.id_evento in enrolled %} {% if a.hora_inicio
+          and a.hora_inicio.date() == today %} {% if a.id_evento in marked %}
+          <span class="inline-block px-3 py-1 bg-gray-200 text-gray-600 rounded"
+            >Asistencia registrada</span
+          >
+          {% else %}
+          <form
+            method="post"
+            action="{{ url_for('attendance.mark', event_id=a.id_evento) }}"
+            class="inline"
+          >
+            <button class="btn btn-secondary">Marcar asistencia</button>
+          </form>
+          {% endif %} {% else %}
+          <span class="inline-block px-3 py-1 bg-gray-200 text-gray-600 rounded"
+            >Disponible el día de la actividad</span
+          >
+          {% endif %} {% else %}
+          <form
+            method="post"
+            action="{{ url_for('events.enroll', id=a.id_evento) }}"
+            class="inline"
+          >
+            <button class="btn btn-primary">Inscribirse</button>
+          </form>
+          {% endif %} {% endif %} {% if can_manage %}
+          <a
+            href="{{ url_for('activities.edit_activity', id=a.id) }}"
+            class="icon-btn"
+            title="Editar"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25Z"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M14.06 6.19 16.5 3.75 20.25 7.5 17.81 9.94"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+          <form
+            method="post"
+            action="{{ url_for('activities.delete_activity', id=a.id) }}"
+            class="inline confirm-delete"
+          >
+            <button class="icon-btn" title="Eliminar">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M3 6h18M9 6v12m6-12v12M5 6l1 14c.1 1.1.9 2 2 2h8c1.1 0 1.9-.9 2-2l1-14M9 6V4c0-1.1.9-2 2-2h2c1.1 0 2 .9 2 2v2"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

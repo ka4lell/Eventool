@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <title>Eventool</title>
+    {% if g.get('page_title') %}
+    <meta name="title" content="{{ g.page_title }}" />
+    {% endif %}
+  </head>
+  <body
+    class="bg-slate-50 text-slate-900 {{ 'home' if request.endpoint == 'index' else '' }} {{ 'login' if request.endpoint == 'auth.login' else '' }} {{ 'register' if request.endpoint == 'auth.register' else '' }}"
+  >
+    <header id="site-header" class="header">
+      <div
+        class="max-w-6xl mx-auto px-2 py-3 flex items-center justify-between relative"
+      >
+        <a href="{{ url_for('index') }}" class="tracking-tight">
+          <img
+            src="{{ url_for('static', filename='img/eventool-white.svg') }}"
+            alt="Eventool"
+            class="h-10 md:h-12"
+          />
+        </a>
+        <nav
+          class="absolute -translate-x-1/2 flex items-center gap-8"
+          style="left: 66%"
+        >
+          {% if current_user.is_authenticated %}
+          <a class="nav-link" href="{{ url_for('events.list_events') }}"
+            >Eventos</a
+          >
+          <a class="nav-link" href="{{ url_for('activities.list_activities') }}"
+            >Actividades</a
+          >
+          <a
+            class="nav-link"
+            href="{{ url_for('certificates.list_certificates') }}"
+            >Certificados</a
+          >
+          {% if current_user.rol == 'voluntario' %}
+          <a class="nav-link" href="{{ url_for('users.profile') }}">Perfil</a>
+          {% endif %} {% if current_user.rol in ['administrador','coordinador']
+          %}
+          <a class="nav-link" href="{{ url_for('reports.index') }}">Reportes</a>
+          {% endif %} {% if current_user.rol == 'administrador' %}
+          <a class="nav-link" href="{{ url_for('users.list_users') }}"
+            >Usuarios</a
+          >
+          {% endif %}
+          <a class="nav-link" href="{{ url_for('auth.logout') }}">Salir</a>
+          <span class="nav-user"
+            ><span class="nav-user-name">{{ current_user.nombre }}</span
+            ><span class="nav-user-role">{{ current_user.rol }}</span></span
+          >
+          {% else %}
+          <a class="nav-link" href="{{ url_for('index') }}#features"
+            >Características</a
+          >
+          <a class="nav-link" href="{{ url_for('index') }}#about">Acerca de</a>
+          <a class="nav-link" href="{{ url_for('index') }}#cta">Comenzar</a>
+          <a class="nav-link" href="{{ url_for('auth.login') }}"
+            >Iniciar sesión</a
+          >
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+    <main class="max-w-6xl mx-auto px-4 py-8">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %}
+      <div class="space-y-2 mb-4">
+        {% for category, message in messages %}
+        <div
+          class="rounded p-3 {% if category=='error' %}bg-red-100 text-red-800{% elif category=='success' %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-800{% endif %}"
+        >
+          {{ message }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %} {% endwith %}
+      <div class="grid">{% block content %}{% endblock %}</div>
+    </main>
+    <footer class="mt-8 border-t border-slate-200">
+      <div
+        class="max-w-6xl mx-auto px-4 py-6 text-sm text-slate-600 flex items-center justify-between"
+      >
+        <div>© Eventool</div>
+      </div>
+    </footer>
+    <div id="modal-overlay" class="modal-overlay hidden">
+      <div class="modal">
+        <div class="modal-title">Confirmar eliminación</div>
+        <div class="modal-body">Esta acción no se puede deshacer.</div>
+        <div class="modal-actions">
+          <button id="modal-cancel" class="btn btn-outline">Cancelar</button>
+          <button id="modal-confirm" class="btn btn-danger">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  </body>
+  <script>
+    const h = document.getElementById("site-header");
+    const isHome = document.body.classList.contains("home");
+    const setHeaderHeight = () => {
+      document.documentElement.style.setProperty(
+        "--header-h",
+        h.offsetHeight + "px"
+      );
+    };
+    setHeaderHeight();
+    window.addEventListener("resize", setHeaderHeight, { passive: true });
+    if (isHome) {
+      const onScroll = () => {
+        if (window.scrollY > 10) h.classList.add("header-stuck");
+        else h.classList.remove("header-stuck");
+      };
+      onScroll();
+      window.addEventListener("scroll", onScroll, { passive: true });
+    } else {
+      h.classList.add("header-solid");
+    }
+    document.querySelectorAll('#site-header nav a[href*="#"]').forEach((a) => {
+      a.addEventListener("click", function (e) {
+        const u = new URL(a.href, window.location.origin);
+        if (u.pathname === window.location.pathname) {
+          e.preventDefault();
+          const id = u.hash.slice(1);
+          const el = document.getElementById(id);
+          if (el) {
+            const hpx = getComputedStyle(document.documentElement)
+              .getPropertyValue("--header-h")
+              .replace("px", "");
+            const y =
+              el.getBoundingClientRect().top +
+              window.scrollY -
+              (parseInt(hpx) || 0);
+            window.scrollTo({ top: y, behavior: "smooth" });
+            history.pushState(null, "", "#" + id);
+          }
+        }
+      });
+    });
+    const overlay = document.getElementById("modal-overlay");
+    const confirmBtn = document.getElementById("modal-confirm");
+    const cancelBtn = document.getElementById("modal-cancel");
+    let pendingForm = null;
+    document.querySelectorAll("form.confirm-delete").forEach((f) => {
+      f.addEventListener("submit", (e) => {
+        e.preventDefault();
+        pendingForm = f;
+        overlay.classList.remove("hidden");
+      });
+    });
+    cancelBtn.addEventListener("click", () => {
+      overlay.classList.add("hidden");
+      pendingForm = null;
+    });
+    confirmBtn.addEventListener("click", () => {
+      overlay.classList.add("hidden");
+      if (pendingForm) pendingForm.submit();
+      pendingForm = null;
+    });
+    document.querySelectorAll("form").forEach((f) => {
+      f.addEventListener("submit", () => {
+        const btns = f.querySelectorAll('button, input[type="submit"]');
+        btns.forEach((b) => {
+          b.disabled = true;
+          b.classList.add("is-loading");
+        });
+      });
+    });
+  </script>
+</html>

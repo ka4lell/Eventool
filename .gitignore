@@ -1,0 +1,11 @@
+__pycache__/
+*/__pycache__/
+
+*.db
+.env
+.env.*
+*/.env
+
+certificados/
+dist/
+node_modules/

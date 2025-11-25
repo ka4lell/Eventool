@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header mb-4 flex items-center justify-between">
+  <h2 class="text-2xl font-semibold">{{ 'Editar usuario' if user else 'Crear usuario' }}</h2>
+  <a href="{{ url_for('users.list_users') }}" class="action-link">Volver</a>
+</div>
+
+<form method="post" class="max-w-2xl">
+  {% if user %}
+  <div class="card w-full p-6 space-y-4">
+    <div>
+      <label class="block font-semibold mb-1">Nombre</label>
+      <input name="nombre" class="w-full p-2" value="{{ user.nombre }}" />
+    </div>
+    <div>
+      <label class="block font-semibold mb-1">Email</label>
+      <input name="email" type="email" class="w-full p-2" value="{{ user.email }}" />
+    </div>
+    <div>
+      <label class="block font-semibold mb-1">Contraseña (opcional)</label>
+      <input name="password" type="password" class="w-full p-2" placeholder="Dejar en blanco para mantener" />
+    </div>
+    <div>
+      <label class="block font-semibold mb-1">Rol</label>
+      <select name="rol" class="w-full border p-2 rounded" required>
+        <option value="administrador" {% if user.rol == 'administrador' %}selected{% endif %}>Administrador</option>
+        <option value="coordinador" {% if user.rol == 'coordinador' %}selected{% endif %}>Coordinador</option>
+        <option value="voluntario" {% if user.rol == 'voluntario' %}selected{% endif %}>Voluntario</option>
+      </select>
+    </div>
+    <div class="flex gap-2">
+      <button class="btn btn-teal">Guardar cambios</button>
+      <a href="{{ url_for('users.list_users') }}" class="btn btn-outline">Cancelar</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="card w-full p-6 space-y-4">
+    <div>
+      <label class="block font-semibold mb-1">Nombre</label>
+      <input name="nombre" class="w-full p-2" />
+    </div>
+    <div>
+      <label class="block font-semibold mb-1">Email</label>
+      <input name="email" type="email" class="w-full p-2" />
+    </div>
+    <div>
+      <label class="block font-semibold mb-1">Contraseña</label>
+      <input name="password" type="password" class="w-full p-2" />
+    </div>
+    <div>
+      <label class="block font-semibold mb-1">Rol</label>
+      <select name="rol" class="w-full border p-2 rounded" required>
+        <option value="administrador">Administrador</option>
+        <option value="coordinador">Coordinador</option>
+        <option value="voluntario" selected>Voluntario</option>
+      </select>
+    </div>
+    <div class="flex gap-2">
+      <button class="btn btn-teal">Crear usuario</button>
+      <a href="{{ url_for('users.list_users') }}" class="btn btn-outline">Cancelar</a>
+    </div>
+  </div>
+  {% endif %}
+</form>
+{% endblock %}

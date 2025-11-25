@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="text-2xl font-semibold mb-4">{{ 'Editar actividad' if actividad else 'Nueva actividad' }}</h2>
+<form method="post" class="space-y-4 max-w-lg">
+  <select name="id_evento" class="w-full border p-2 rounded">
+    {% for e in eventos %}
+      <option value="{{ e.id }}" {% if actividad and e.id==actividad.id_evento %}selected{% endif %}>{{ e.nombre_evento }}</option>
+    {% endfor %}
+  </select>
+  <input name="descripcion" value="{{ actividad.descripcion if actividad else '' }}" placeholder="Descripción" class="w-full border p-2 rounded">
+  <input name="hora_inicio" type="datetime-local" value="{{ actividad.hora_inicio|default('', true) and actividad.hora_inicio.isoformat(timespec='minutes') }}" class="w-full border p-2 rounded">
+  <input name="hora_fin" type="datetime-local" value="{{ actividad.hora_fin|default('', true) and actividad.hora_fin.isoformat(timespec='minutes') }}" class="w-full border p-2 rounded">
+  <button class="px-4 py-2 bg-{{ 'blue' if actividad else 'green' }}-600 text-white rounded">{{ 'Actualizar' if actividad else 'Guardar' }}</button>
+{% endblock %}

@@ -1,0 +1,186 @@
+{% extends 'base.html' %} {% block content %}
+<div class="flex items-center justify-between page-header mb-4">
+  <h2 class="text-2xl font-semibold">Eventos</h2>
+  {% if can_manage %}
+  <a href="{{ url_for('events.create_event') }}" class="btn btn-secondary"
+    >Nuevo evento</a
+  >
+  {% endif %}
+</div>
+{% if current_user.is_authenticated and current_user.rol == 'voluntario' %}
+<div class="schedule-grid full-bleed">
+  {% for e in eventos %}
+  <div class="event-card">
+    <div class="event-header">
+      <div class="event-title">{{ e.nombre_evento }}</div>
+      <div class="event-sub">{{ e.lugar }} • {{ e.fecha }}</div>
+    </div>
+    <div class="event-capacity">
+      <span class="badge">{{ counts[e.id] }}{% if e.capacidad %}/{{ e.capacidad }}{% endif %}</span>
+      {% if e.fecha < today %}<span class="badge badge-expired">Expirado</span>{% endif %}
+    </div>
+    <div class="event-desc">{{ e.descripcion or '' }}</div>
+    <div class="activities-list">
+      {% for a in e.actividades|sort(attribute='hora_inicio') %}
+      <div class="activity-item">
+        <div class="activity-time">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M12 8v5h5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+          </svg>
+          <span>
+            {% if a.hora_inicio %}{{ a.hora_inicio.strftime('%H:%M') }}{% endif
+            %} {% if a.hora_fin %} - {{ a.hora_fin.strftime('%H:%M') }}{% endif
+            %}
+          </span>
+        </div>
+        <div class="activity-title">{{ a.descripcion or 'Actividad' }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="event-actions">
+      {% if e.id in enrolled %} {% if e.fecha == today %} {% if e.id in marked
+      %}
+      <span class="status-success"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Asistencia registrada</span>
+      {% else %}
+      <form
+        method="post"
+        action="{{ url_for('attendance.mark', event_id=e.id) }}"
+        class="inline"
+      >
+        <button class="btn btn-secondary">Marcar asistencia</button>
+      </form>
+      {% endif %} {% else %}
+      <span class="badge">Disponible el día del evento</span>
+      {% endif %}
+      <form
+        method="post"
+        action="{{ url_for('events.unenroll', id=e.id) }}"
+        class="inline"
+      >
+        <button class="btn btn-outline">Cancelar inscripción</button>
+      </form>
+      {% elif not e.capacidad or counts[e.id] < e.capacidad %}
+      <form
+        method="post"
+        action="{{ url_for('events.enroll', id=e.id) }}"
+        class="inline"
+      >
+        <button class="btn btn-primary">Inscribirse</button>
+      </form>
+      {% else %}
+      <span class="badge">Cupo completo</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="overflow-x-auto">
+  <table class="table">
+    <thead>
+      <tr class="bg-gray-100">
+        <th class="p-2">Nombre</th>
+        <th class="p-2">Fecha</th>
+        <th class="p-2">Lugar</th>
+        <th class="p-2">Cupos</th>
+        <th class="p-2">Descripción</th>
+        <th class="p-2 text-right">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in eventos %}
+      <tr>
+        <td class="p-2 font-semibold">{{ e.nombre_evento }}</td>
+        <td class="p-2">
+          {{ e.fecha }} {% if e.fecha < today %}<span
+            class="badge badge-expired"
+            >Expirado</span
+          >{% endif %}
+        </td>
+        <td class="p-2">{{ e.lugar }}</td>
+        <td class="p-2"><span class="badge">{{ counts[e.id] }}{% if e.capacidad %}/{{ e.capacidad }}{% endif %}</span></td>
+        <td class="p-2 text-slate-600">{{ e.descripcion or '' }}</td>
+        <td class="p-2 text-right whitespace-nowrap">
+          {% if can_manage %}
+          <a
+            href="{{ url_for('events.edit_event', id=e.id) }}"
+            class="icon-btn"
+            title="Editar"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25Z"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M14.06 6.19 16.5 3.75 20.25 7.5 17.81 9.94"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+          <form
+            method="post"
+            action="{{ url_for('events.delete_event', id=e.id) }}"
+            class="inline confirm-delete"
+          >
+            <button class="icon-btn" title="Eliminar">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M3 6h18M9 6v12m6-12v12M5 6l1 14c.1 1.1.9 2 2 2h8c1.1 0 1.9-.9 2-2l1-14M9 6V4c0-1.1.9-2 2-2h2c1.1 0 2 .9 2 2v2"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </form>
+          <a
+            href="{{ url_for('attendance.event_attendance', event_id=e.id) }}"
+            class="action-link"
+            >Asistencia</a
+          >
+          <a
+            href="{{ url_for('events.attendees', id=e.id) }}"
+            class="action-link"
+            >Inscritos</a
+          >
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %} {% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %} {% block content %}
+<div class="page-header mb-4 flex items-center justify-between">
+  <h2 class="text-2xl font-semibold">Certificados</h2>
+  <div></div>
+</div>
+<div class="overflow-x-auto">
+  <table class="table">
+    <thead>
+      <tr class="bg-gray-100">
+        <th class="p-2 text-left">Evento</th>
+        <th class="p-2 text-left">Horas</th>
+        <th class="p-2 text-left">Archivo</th>
+        <th class="p-2 text-left">Fecha</th>
+        <th class="p-2 text-right">Acción</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in certs %}
+      <tr>
+        <td class="p-2">
+          {{ (c.evento.nombre_evento if c.evento else ('#' ~ c.id_evento)) }}
+        </td>
+        <td class="p-2">{{ c.horas_trabajadas }}</td>
+        <td class="p-2">{{ c.archivo_pdf or '-' }}</td>
+        <td class="p-2">{{ c.fecha_emision }}</td>
+        <td class="p-2 text-right whitespace-nowrap">
+          {% if c.archivo_pdf %}
+          <a
+            href="{{ url_for('certificates.download', cert_id=c.id) }}"
+            class="btn"
+            >Descargar</a
+          >
+          {% endif %} {% if can_view and not c.archivo_pdf %}
+          <form
+            method="post"
+            action="{{ url_for('certificates.generate', event_id=c.id_evento, user_id=c.id_voluntario) }}"
+            class="inline"
+          >
+            <button class="btn btn-secondary">Generar PDF</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

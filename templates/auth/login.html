@@ -1,0 +1,39 @@
+{% extends 'base.html' %} {% block content %}
+<div class="login-hero full-bleed mb-6">
+  <img
+    src="{{ url_for('static', filename='img/eventool-white.svg') }}"
+    alt="Eventool"
+    class="h-10 mx-auto"
+  />
+  <h2 class="text-center text-white text-xl mt-2">Iniciar sesión</h2>
+  <p class="text-center text-white/90">
+    Acceda para gestionar eventos y voluntariado.
+  </p>
+</div>
+<div class="min-h-[50vh] flex items-start justify-center mt-6">
+  <div class="card w-full max-w-md p-6">
+    <form method="post" class="space-y-4">
+      <input
+        name="email"
+        type="email"
+        placeholder="Nombre de usuario"
+        class="w-full p-2"
+      />
+      <input
+        name="password"
+        type="password"
+        placeholder="Contraseña"
+        class="w-full p-2"
+      />
+      <button class="btn btn-teal w-full">Ingresar</button>
+      <div class="text-sm mt-2">
+        <a
+          href="{{ url_for('auth.register') }}"
+          class="nav-link block text-center"
+          >¿No tiene un usuario o contraseña?</a
+        >
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends 'base.html' %} {% block content %}
+<section class="hero hero-merged hero-teal full-bleed">
+  <div class="hero-grid px-8 py-12">
+    <div class="text-center max-w-4xl mx-auto">
+      <h1 class="hero-title">
+        Gestione eventos con módulos y contenido dinámico
+      </h1>
+      <p class="hero-sub mt-6 max-w-2xl text-center mx-auto">
+        Atrae más asistentes con una web flexible, contenido dinámico y registro
+        integrado.
+      </p>
+    </div>
+  </div>
+</section>
+<section class="section" id="features">
+  <h2 class="section-title center">Características</h2>
+  <p class="hero-sub mt-2 max-w-2xl text-center mx-auto">
+    Todo lo que necesita para gestionar eventos y voluntariado de forma simple y
+    segura.
+  </p>
+  <div class="features mt-6">
+    <div class="card feature-card">
+      <div class="text-xl font-semibold">Eventos</div>
+      <p class="mt-2 text-slate-600">
+        Cree, edite y gestione cupos y horarios.
+      </p>
+      <ul class="mt-2 text-slate-600 list-disc pl-5">
+        <li>Agenda y lugar del evento</li>
+        <li>Control de capacidad y inscritos</li>
+        <li>Listado de asistentes del día</li>
+      </ul>
+    </div>
+    <div class="card feature-card">
+      <div class="text-xl font-semibold">Voluntarios</div>
+      <p class="mt-2 text-slate-600">
+        Inscripciones, control de asistencia y ranking.
+      </p>
+      <ul class="mt-2 text-slate-600 list-disc pl-5">
+        <li>Inscripción por cupos</li>
+        <li>Registro de asistencia por evento</li>
+        <li>Roles y visibilidad por perfil</li>
+      </ul>
+    </div>
+    <div class="card feature-card">
+      <div class="text-xl font-semibold">Certificados</div>
+      <p class="mt-2 text-slate-600">
+        Generación de PDF con horas trabajadas y datos del evento.
+      </p>
+      <ul class="mt-2 text-slate-600 list-disc pl-5">
+        <li>Plantilla clara con datos clave</li>
+        <li>Descarga rápida desde la plataforma</li>
+        <li>Historial por voluntario y evento</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<section class="section" id="about">
+  <div class="about-grid">
+    <div>
+      <h2 class="section-title center">Acerca de nosotros</h2>
+      <p class="hero-sub mt-2 max-w-2xl text-center mx-auto">
+        Impulsamos la gestión de eventos y voluntariado con herramientas
+        simples, seguras y eficientes.
+      </p>
+      <div class="mt-6 grid md:grid-cols-3 gap-4">
+        <div class="card p-4">
+          <div class="font-semibold">Misión</div>
+          <p class="mt-1 text-slate-600">
+            Facilitar el impacto social mediante tecnología accesible para ONGs.
+          </p>
+        </div>
+        <div class="card p-4">
+          <div class="font-semibold">Valores</div>
+          <p class="mt-1 text-slate-600">
+            Transparencia, seguridad de datos y colaboración con comunidades.
+          </p>
+        </div>
+        <div class="card p-4">
+          <div class="font-semibold">Equipo</div>
+          <p class="mt-1 text-slate-600">
+            Profesionales comprometidos con diseño, desarrollo y soporte
+            continuo.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="about-media">
+      <img
+        src="{{ url_for('static', filename='img/events.webp') }}"
+        alt="Eventos"
+        class="about-img"
+      />
+    </div>
+  </div>
+</section>
+<section class="section" id="cta">
+  <div class="cta-box">
+    <div class="text-center">
+      <h2 class="text-2xl font-semibold">Comience ahora</h2>
+      <p class="mt-2">
+        Cree su cuenta y gestione eventos con una plataforma simple y segura.
+      </p>
+      <div class="mt-8 mb-4">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline"
+          >Iniciar sesión</a
+        >
+      </div>
+      <div class="cta-features">
+        <span class="badge">Opensource</span>
+        <span class="sep">-</span>
+        <span class="badge">Transparente</span>
+        <span class="sep">-</span>
+        <span class="badge">Gratuito</span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

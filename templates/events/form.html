@@ -1,0 +1,44 @@
+{% extends 'base.html' %} {% block content %}
+<h2 class="text-2xl font-semibold mb-4">
+  {{ 'Editar evento' if event else 'Nuevo evento' }}
+</h2>
+<form method="post" class="space-y-4 max-w-lg">
+  <input
+    name="nombre_evento"
+    value="{{ event.nombre_evento if event else '' }}"
+    placeholder="Nombre"
+    class="w-full border p-2 rounded"
+  />
+  <input
+    name="fecha"
+    type="date"
+    value="{{ event.fecha if event else '' }}"
+    class="w-full border p-2 rounded"
+  />
+  <input
+    name="lugar"
+    value="{{ event.lugar if event else '' }}"
+    placeholder="Lugar"
+    class="w-full border p-2 rounded"
+  />
+  <textarea
+    name="descripcion"
+    class="w-full border p-2 rounded"
+    placeholder="Descripción"
+  >
+{{ event.descripcion if event else '' }}</textarea
+  >
+  <input
+    name="capacidad"
+    type="number"
+    value="{{ event.capacidad if event else '' }}"
+    placeholder="Capacidad"
+    class="w-full border p-2 rounded"
+  />
+  <button
+    class="px-4 py-2 bg-{{ 'blue' if event else 'green' }}-600 text-white rounded"
+  >
+    {{ 'Actualizar' if event else 'Guardar' }}
+  </button>
+</form>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %} {% block content %}
+<div class="page-header mb-4 flex items-center justify-between">
+  <h2 class="text-2xl font-semibold">Asistencia • {{ e.nombre_evento }}</h2>
+  <a href="{{ url_for('events.list_events') }}" class="action-link">Volver</a>
+</div>
+
+{% if current_user.is_authenticated and current_user.rol == 'voluntario' %} {%
+if already_marked %}
+<div class="mb-4 px-4 py-2 bg-gray-200 text-gray-700 rounded">
+  Asistencia ya registrada
+</div>
+{% else %}
+<form
+  method="post"
+  action="{{ url_for('attendance.mark', event_id=e.id) }}"
+  class="mb-4"
+>
+  <button class="btn btn-secondary">Marcar asistencia</button>
+</form>
+{% endif %} {% endif %}
+
+<div class="overflow-x-auto">
+  <table class="table">
+    <thead>
+      <tr class="bg-gray-100">
+        <th class="p-2">Usuario</th>
+        <th class="p-2">Email</th>
+        <th class="p-2">Estado</th>
+        <th class="p-2">Hora de registro</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="p-2">{{ r.user.nombre }}</td>
+        <td class="p-2">{{ r.user.email }}</td>
+        <td class="p-2">{{ r.estado }}</td>
+        <td class="p-2">{{ r.hora_registro }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %} {% block content %}
+<div class="page-header mb-4 flex items-center justify-between">
+  <h2 class="text-2xl font-semibold">Usuarios</h2>
+  <a href="{{ url_for('users.create_user') }}" class="btn btn-teal"
+    >Nuevo usuario</a
+  >
+</div>
+<div class="overflow-x-auto">
+  <table class="table">
+    <thead>
+      <tr class="bg-gray-100">
+        <th class="p-2">Nombre</th>
+        <th class="p-2">Email</th>
+        <th class="p-2">Rol</th>
+        <th class="p-2 text-right">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td class="p-2">{{ u.nombre }}</td>
+        <td class="p-2">{{ u.email }}</td>
+        <td class="p-2">{{ u.rol }}</td>
+        <td class="p-2 text-right whitespace-nowrap">
+          <a
+            href="{{ url_for('users.edit_user', id=u.id) }}"
+            class="icon-btn"
+            title="Editar"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25Z"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M14.06 6.19 16.5 3.75 20.25 7.5 17.81 9.94"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+          <form
+            method="post"
+            action="{{ url_for('users.delete_user', id=u.id) }}"
+            class="inline confirm-delete"
+          >
+            <button class="icon-btn" title="Eliminar">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M3 6h18M9 6v12m6-12v12M5 6l1 14c.1 1.1.9 2 2 2h8c1.1 0 1.9-.9 2-2l1-14M9 6V4c0-1.1.9-2 2-2h2c1.1 0 2 .9 2 2v2"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

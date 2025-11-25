@@ -1,0 +1,42 @@
+{% extends 'base.html' %} {% block content %}
+<div class="page-header mb-4 flex items-center justify-between">
+  <h2 class="text-2xl font-semibold">Inscritos • {{ e.nombre_evento }}</h2>
+  <a href="{{ url_for('events.list_events') }}" class="btn">Volver</a>
+</div>
+<div>
+  <table class="table">
+    <thead>
+      <tr class="bg-gray-100">
+        <th class="p-2 text-left">Voluntario</th>
+        <th class="p-2 text-left">Email</th>
+        <th class="p-2 text-left">Inscrito</th>
+        <th class="p-2 text-left">Asistencias</th>
+        <th class="p-2 text-left">Última asistencia</th>
+        <th class="p-2 text-left">Acción</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td class="p-2">{{ row.user.nombre }}</td>
+        <td class="p-2">{{ row.user.email }}</td>
+        <td class="p-2">{{ row.creada_en }}</td>
+        <td class="p-2">{{ row.count }}</td>
+        <td class="p-2">{{ row.last or '-' }}</td>
+        <td class="p-2">
+          <form
+            method="post"
+            action="{{ url_for('certificates.generate', event_id=e.id, user_id=row.user.id) }}"
+            class="inline"
+          >
+            <button class="px-3 py-1 bg-green-600 text-white rounded">
+              Generar certificado
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
+</div>

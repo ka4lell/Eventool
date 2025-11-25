@@ -1,0 +1,96 @@
+{% extends 'base.html' %} {% block content %}
+<div class="page-header mb-4 flex items-center justify-between">
+  <h2 class="text-2xl font-semibold">Perfil</h2>
+  <a href="{{ url_for('events.list_events') }}" class="action-link">Volver</a>
+</div>
+<div class="grid gap-6 md:grid-cols-3">
+  <div class="card p-6">
+    <div class="text-sm text-slate-600">Nombre</div>
+    <div class="text-lg font-semibold">{{ user.nombre }}</div>
+    <div class="mt-2 text-sm text-slate-600">Email</div>
+    <div class="text-lg">{{ user.email }}</div>
+    <div class="mt-2 text-sm text-slate-600">Rol</div>
+    <div class="text-lg">{{ user.rol }}</div>
+    <div class="mt-2 text-sm text-slate-600">Horas</div>
+    <div class="text-lg font-semibold">{{ hours }}</div>
+    <div class="mt-3 grid grid-cols-3 gap-2">
+      <div class="metric">
+        <div class="metric-value">{{ stats.events_count }}</div>
+        <div class="metric-label">Eventos</div>
+      </div>
+      <div class="metric">
+        <div class="metric-value">{{ stats.cert_count }}</div>
+        <div class="metric-label">Certificados</div>
+      </div>
+      <div class="metric">
+        <div class="metric-value">{{ stats.hours }}</div>
+        <div class="metric-label">Horas</div>
+      </div>
+    </div>
+  </div>
+  <div class="md:col-span-2 card p-6">
+    <div class="text-xl font-semibold mb-3">Eventos inscritos</div>
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr class="bg-gray-100">
+            <th class="p-2">Evento</th>
+            <th class="p-2">Fecha</th>
+            <th class="p-2">Inscrito</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in enrolled_rows %}
+          <tr>
+            <td class="p-2">
+              {{ r.evento.nombre_evento if r.evento else ('#' ~ r.id_evento) }}
+            </td>
+            <td class="p-2">{{ r.evento.fecha if r.evento else '-' }}</td>
+            <td class="p-2">{{ r.creada_en.strftime('%Y-%m-%d %H:%M') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<div class="section">
+  <div class="page-header mb-2 flex items-center justify-between">
+    <h3 class="text-xl font-semibold">Certificados</h3>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr class="bg-gray-100">
+          <th class="p-2">Evento</th>
+          <th class="p-2">Horas</th>
+          <th class="p-2">Archivo</th>
+          <th class="p-2">Fecha</th>
+          <th class="p-2 text-right">Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in certs %}
+        <tr>
+          <td class="p-2">
+            {{ (c.evento.nombre_evento if c.evento else ('#' ~ c.id_evento)) }}
+          </td>
+          <td class="p-2">{{ c.horas_trabajadas }}</td>
+          <td class="p-2">{{ c.archivo_pdf or '-' }}</td>
+          <td class="p-2">{{ c.fecha_emision }}</td>
+          <td class="p-2 text-right whitespace-nowrap">
+            {% if c.archivo_pdf %}
+            <a
+              href="{{ url_for('certificates.download', cert_id=c.id) }}"
+              class="btn"
+              >Descargar</a
+            >
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
